@@ -17,6 +17,8 @@ const FEATURES = {
 };
 
 let activeFeature = null;
+// Load API Key from local storage for standalone website usage
+let GEMINI_API_KEY = localStorage.getItem('gemini_api_key') || null;
 
 // --- UTILITY FUNCTIONS ---
 const fileToBase64 = (file) => new Promise((resolve, reject) => {
@@ -74,11 +76,9 @@ const showView = (featureKey) => {
 const handleApiError = (e, errorContainer, featureKey = null) => {
     console.error(e);
     let errorMessage = `Bir hata oluştu: ${e.message}`;
-    if (e.message?.includes("API key not valid")) {
-        errorMessage = "API Anahtarı hatası. Lütfen geçerli bir anahtar seçin ve yeniden deneyin.";
-        if (featureKey === 'VIDEO_GENERATION' && window.aistudio) {
-            showApiKeySelector(true);
-        }
+    if (e.message?.includes("API key") || e.status === 403) {
+        errorMessage = "API Anahtarı geçersiz veya eksik. Lütfen anahtarınızı kontrol edin.";
+        showApiKeySelector(true);
     }
     errorContainer.textContent = errorMessage;
     errorContainer.classList.remove('hidden');
@@ -86,64 +86,75 @@ const handleApiError = (e, errorContainer, featureKey = null) => {
 
 
 // --- API KEY SELECTOR LOGIC ---
-let apiKeyReady = false;
 const showApiKeySelector = async (forceShow = false) => {
     const mainContent = document.querySelector('.p-4.sm\\:p-6.lg\\:p-8');
-    const featureContent = document.getElementById('view-VIDEO_GENERATION');
-
-    if (!window.aistudio) {
-        const errorDiv = document.createElement('div');
-        errorDiv.className = "p-4 text-red-400 bg-red-900/50 rounded-md";
-        errorDiv.textContent = "AI Studio ortamı bulunamadı. Bu özellik kullanılamıyor.";
-        if(featureContent.firstChild) featureContent.insertBefore(errorDiv, featureContent.firstChild);
-        else featureContent.appendChild(errorDiv);
-        return false;
-    }
     
-    if (!forceShow && await window.aistudio.hasSelectedApiKey()) {
-        apiKeyReady = true;
+    if (!forceShow && GEMINI_API_KEY) {
         return true;
     }
 
+    // Remove existing selector if any
     const existingSelector = document.getElementById('api-key-selector');
     if (existingSelector) return false;
 
-    featureContent.classList.add('hidden');
+    // Hide active feature view
+    document.querySelectorAll('.feature-view').forEach(v => v.classList.remove('active'));
     
+    // Check if we are in AI Studio environment (optional, for convenience)
+    if (window.aistudio && !GEMINI_API_KEY) {
+        try {
+             if (await window.aistudio.hasSelectedApiKey()) {
+                 // In a real scenario, we might not be able to extract the key from window.aistudio 
+                 // to a variable for client-side use if it relies on backend proxy, 
+                 // but for this template we assume direct API access.
+                 // We'll proceed to manual input to be safe for "website" usage.
+             }
+        } catch(e) { console.log("AI Studio check failed", e); }
+    }
+
     const selectorDiv = document.createElement('div');
     selectorDiv.id = 'api-key-selector';
     selectorDiv.className = "flex flex-col items-center justify-center h-full text-center p-4";
     selectorDiv.innerHTML = `
         <div class="max-w-md p-8 bg-gray-800 rounded-lg shadow-lg border border-gray-700">
-            <h2 class="text-2xl font-bold mb-4">API Anahtarı Gerekli</h2>
+            <h2 class="text-2xl font-bold mb-4 text-white">API Anahtarı Gerekli</h2>
             <p class="mb-6 text-gray-300">
-                Bu uygulamanın özelliklerini kullanmak için bir API anahtarı seçmeniz gerekir. Bu, faturalandırma amacıyla Google Cloud projenizle ilişkilendirilecektir.
+                Bu uygulamayı web sitesi olarak kullanmak için Gemini API anahtarınızı giriniz.
+                <br><span class="text-xs text-gray-500">Anahtar tarayıcınızın yerel depolama alanında saklanacaktır.</span>
             </p>
-            <button id="select-api-key-btn" class="w-full px-6 py-3 text-lg font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/50 transition-transform transform hover:scale-105">
-                API Anahtarı Seç
+            <input type="password" id="manual-api-key" class="w-full bg-gray-700 text-white rounded-lg p-3 mb-4 focus:ring-2 focus:ring-blue-500 outline-none border border-gray-600" placeholder="API Anahtarınızı buraya yapıştırın..." />
+            <button id="save-api-key-btn" class="w-full px-6 py-3 text-lg font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/50 transition-transform transform hover:scale-105">
+                Kaydet ve Başla
             </button>
             <p class="mt-4 text-xs text-gray-400">
-                Faturalandırma hakkında daha fazla bilgi için lütfen <a href="https://ai.google.dev/gemini-api/docs/billing" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline">ai.google.dev/gemini-api/docs/billing</a> adresini ziyaret edin.
+                Anahtar almak için: <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline">Google AI Studio</a>
             </p>
         </div>`;
     mainContent.appendChild(selectorDiv);
 
-    document.getElementById('select-api-key-btn').addEventListener('click', async () => {
-        try {
-            await window.aistudio.openSelectKey();
-            apiKeyReady = true;
-            selectorDiv.remove();
-            featureContent.classList.remove('hidden');
-        } catch (e) {
-            console.error("Error opening API key selection:", e);
-        }
+    return new Promise((resolve) => {
+        document.getElementById('save-api-key-btn').addEventListener('click', () => {
+            const input = document.getElementById('manual-api-key');
+            const key = input.value.trim();
+            if (key) {
+                GEMINI_API_KEY = key;
+                localStorage.setItem('gemini_api_key', key);
+                selectorDiv.remove();
+                if (activeFeature) {
+                    showView(activeFeature);
+                } else {
+                    showView('WELCOME');
+                }
+                resolve(true);
+            } else {
+                input.classList.add('border-red-500');
+            }
+        });
     });
-
-    return false;
 };
 
 // --- INITIALIZATION ---
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     const viewsContainer = document.getElementById('feature-views-container');
 
     for (const key in FEATURES) {
@@ -160,13 +171,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.sidebar-button').forEach(button => {
         button.addEventListener('click', async () => {
             const featureKey = button.dataset.feature;
-            
-            if (featureKey === 'VIDEO_GENERATION') {
-                const canProceed = await showApiKeySelector();
-                if (!canProceed) return;
+            if (!GEMINI_API_KEY) {
+                await showApiKeySelector();
             }
-            
-            showView(featureKey);
+            if (GEMINI_API_KEY) {
+                showView(featureKey);
+            }
         });
     });
 
@@ -185,7 +195,12 @@ document.addEventListener('DOMContentLoaded', () => {
         overlay.classList.add('opacity-0', 'pointer-events-none');
     });
 
-    initAllFeatures();
+    // Check API Key on load
+    if (!GEMINI_API_KEY) {
+        showApiKeySelector();
+    } else {
+        initAllFeatures();
+    }
 });
 
 // --- FEATURE INITIALIZATION ---
@@ -221,6 +236,8 @@ function initChat() {
         const prompt = promptInput.value.trim();
         if (!prompt || isLoading) return;
 
+        if (!GEMINI_API_KEY) { await showApiKeySelector(); return; }
+
         isLoading = true;
         sendButton.disabled = true;
         sendButton.innerHTML = '';
@@ -239,7 +256,7 @@ function initChat() {
         errorContainer.classList.add('hidden');
 
         try {
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             const result = await ai.models.generateContentStream({
                 model: 'gemini-2.5-flash',
                 contents: messages,
@@ -307,6 +324,7 @@ function initImageUnderstanding() {
             errorContainer.classList.remove('hidden');
             return;
         }
+        if (!GEMINI_API_KEY) { await showApiKeySelector(); return; }
 
         analyzeButton.disabled = true;
         analyzeButton.innerHTML = '';
@@ -317,7 +335,7 @@ function initImageUnderstanding() {
 
         try {
             const base64Image = await fileToBase64(imageFile);
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             const response = await ai.models.generateContent({
                 model: 'gemini-2.5-flash',
                 contents: {
@@ -366,6 +384,7 @@ function initImageGeneration() {
             errorContainer.classList.remove('hidden');
             return;
         }
+        if (!GEMINI_API_KEY) { await showApiKeySelector(); return; }
 
         generateButton.disabled = true;
         generateButton.innerHTML = '';
@@ -375,7 +394,7 @@ function initImageGeneration() {
         errorContainer.classList.add('hidden');
         
         try {
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             const response = await ai.models.generateImages({
                 model: 'imagen-4.0-generate-001',
                 prompt: promptInput.value,
@@ -428,6 +447,7 @@ function initImageEditing() {
             errorContainer.classList.remove('hidden');
             return;
         }
+        if (!GEMINI_API_KEY) { await showApiKeySelector(); return; }
 
         editButton.disabled = true;
         editButton.innerHTML = '';
@@ -438,7 +458,7 @@ function initImageEditing() {
 
         try {
             const base64Image = await fileToBase64(imageFile);
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             const response = await ai.models.generateContent({
                 model: 'gemini-2.5-flash-image',
                 contents: {
@@ -509,6 +529,7 @@ function initImageMixing() {
             errorContainer.classList.remove('hidden');
             return;
         }
+        if (!GEMINI_API_KEY) { await showApiKeySelector(); return; }
 
         generateButton.disabled = true;
         generateButton.innerHTML = '';
@@ -521,7 +542,7 @@ function initImageMixing() {
             const base64Image1 = await fileToBase64(imageFile1);
             const base64Image2 = await fileToBase64(imageFile2);
             
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             const response = await ai.models.generateContent({
                 model: 'gemini-2.5-flash-image',
                 contents: {
@@ -542,7 +563,8 @@ function initImageMixing() {
                 const imageUrl = `data:${imagePart.inlineData.mimeType};base64,${base64ImageBytes}`;
                 resultContainer.innerHTML = `<img src="${imageUrl}" class="max-h-full max-w-full rounded-md shadow-lg" alt="Birleştirilen görsel"/>`;
             } else {
-                throw new Error("Modelden bir görsel yanıtı alınamadı.");
+                 // Fallback if no image generated (maybe text response explaining why)
+                 resultContainer.innerHTML = `<div class="prose prose-invert max-w-none text-white">${marked.parse(response.text || "Görsel oluşturulamadı.")}</div>`;
             }
         } catch (e) {
             handleApiError(e, errorContainer);
@@ -584,6 +606,7 @@ function initVideoUnderstanding() {
             errorContainer.classList.remove('hidden');
             return;
         }
+        if (!GEMINI_API_KEY) { await showApiKeySelector(); return; }
 
         analyzeButton.disabled = true;
         analyzeButton.innerHTML = 'Kareler Çıkarılıyor...';
@@ -603,7 +626,7 @@ function initVideoUnderstanding() {
                 }
             }));
 
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             const response = await ai.models.generateContent({
                 model: 'gemini-2.5-flash',
                 contents: { parts: [...imageParts, { text: promptInput.value }] },
@@ -683,6 +706,7 @@ function initVideoGeneration() {
             errorContainer.classList.remove('hidden');
             return;
         }
+        if (!GEMINI_API_KEY) { await showApiKeySelector(); return; }
 
         generateButton.disabled = true;
         generateButton.innerHTML = '';
@@ -693,12 +717,7 @@ function initVideoGeneration() {
         errorContainer.classList.add('hidden');
 
         try {
-            if (!apiKeyReady) {
-                const canProceed = await showApiKeySelector(true);
-                if (!canProceed) throw new Error("API Anahtarı seçilmedi.");
-            }
-            
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             let operation = await ai.models.generateVideos({
                 model: 'veo-3.1-fast-generate-preview',
                 prompt: promptInput.value,
@@ -713,7 +732,7 @@ function initVideoGeneration() {
             const downloadLink = operation.response?.generatedVideos?.[0]?.video?.uri;
             if (!downloadLink) throw new Error("Video bağlantısı bulunamadı.");
 
-            const videoResponse = await fetch(`${downloadLink}&key=${process.env.API_KEY}`);
+            const videoResponse = await fetch(`${downloadLink}&key=${GEMINI_API_KEY}`);
             if (!videoResponse.ok) {
                 const errorText = await videoResponse.text();
                 throw new Error(`Video indirilemedi: ${errorText}`);
@@ -758,6 +777,7 @@ function initAudioTranscription() {
             errorContainer.classList.remove('hidden');
             return;
         }
+        if (!GEMINI_API_KEY) { await showApiKeySelector(); return; }
 
         transcribeButton.disabled = true;
         transcribeButton.innerHTML = '';
@@ -768,7 +788,7 @@ function initAudioTranscription() {
 
         try {
             const base64Audio = await fileToBase64(audioFile);
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             const response = await ai.models.generateContent({
                 model: 'gemini-2.5-flash',
                 contents: {
@@ -842,6 +862,8 @@ function initLiveConversation() {
     }
 
     async function startConversation() {
+        if (!GEMINI_API_KEY) { await showApiKeySelector(); return; }
+
         startBtn.disabled = true;
         stopBtn.disabled = false;
         errorEl.classList.add('hidden');
@@ -857,7 +879,7 @@ function initLiveConversation() {
             let currentInputTranscription = '';
             let currentOutputTranscription = '';
             
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             sessionPromise = ai.live.connect({
                 model: 'gemini-2.5-flash-native-audio-preview-09-2025',
                 config: {
@@ -978,6 +1000,8 @@ function initComplexReasoning() {
         const prompt = promptInput.value.trim();
         if (!prompt || isLoading) return;
 
+        if (!GEMINI_API_KEY) { await showApiKeySelector(); return; }
+
         isLoading = true;
         sendButton.disabled = true;
         sendButton.innerHTML = '';
@@ -996,9 +1020,9 @@ function initComplexReasoning() {
         errorContainer.classList.add('hidden');
 
         try {
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             const result = await ai.models.generateContentStream({
-                model: 'gemini-2.5-pro', // Using the more powerful model
+                model: 'gemini-3-pro-preview', // Updated to latest recommended model for complex reasoning
                 contents: messages,
             });
 
@@ -1048,6 +1072,8 @@ function initLowLatency() {
         const prompt = promptInput.value.trim();
         if (!prompt || isLoading) return;
 
+        if (!GEMINI_API_KEY) { await showApiKeySelector(); return; }
+
         isLoading = true;
         sendButton.disabled = true;
         sendButton.innerHTML = '';
@@ -1056,7 +1082,7 @@ function initLowLatency() {
         errorContainer.classList.add('hidden');
 
         try {
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             const result = await ai.models.generateContentStream({
                 model: 'gemini-2.5-flash',
                 contents: prompt,
@@ -1099,6 +1125,8 @@ function initGroundedSearch() {
         const prompt = promptInput.value.trim();
         if (!prompt) return;
 
+        if (!GEMINI_API_KEY) { await showApiKeySelector(); return; }
+
         sendButton.disabled = true;
         sendButton.innerHTML = '';
         sendButton.appendChild(createSpinner());
@@ -1109,7 +1137,7 @@ function initGroundedSearch() {
         loadingEl.appendChild(createSpinner('w-8 h-8'));
 
         try {
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             const response = await ai.models.generateContent({
                 model: "gemini-2.5-flash",
                 contents: prompt,
@@ -1181,6 +1209,8 @@ function initGroundedMaps() {
         const prompt = promptInput.value.trim();
         if (!prompt) return;
 
+        if (!GEMINI_API_KEY) { await showApiKeySelector(); return; }
+
         sendButton.disabled = true;
         sendButton.innerHTML = '';
         sendButton.appendChild(createSpinner());
@@ -1191,7 +1221,7 @@ function initGroundedMaps() {
         loadingEl.appendChild(createSpinner('w-8 h-8'));
 
         try {
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             const response = await ai.models.generateContent({
                 model: "gemini-2.5-flash",
                 contents: prompt,
