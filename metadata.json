@@ -1,0 +1,8 @@
+{
+  "name": " KEKX262 Aİ",
+  "description": "A comprehensive application demonstrating the capabilities of the KEKX262® API, including text and chat, image and video generation, real-time audio conversations, and grounded generation with Google Search and Maps.",
+  "requestFramePermissions": [
+    "microphone",
+    "geolocation"
+  ]
+}

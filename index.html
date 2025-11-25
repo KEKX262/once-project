@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KEKX262® AI Showcase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+      .feature-view { display: none; }
+      .feature-view.active { display: block; }
+      /* Custom scrollbar for a better look */
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: #1f2937; }
+      ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+      .prose {
+        color: #d1d5db;
+      }
+      .prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
+        color: #fff;
+      }
+      .prose a {
+        color: #60a5fa;
+      }
+      .prose strong {
+        color: #f9fafb;
+      }
+      .prose blockquote {
+        border-left-color: #4b5563;
+        color: #9ca3af;
+      }
+      .prose code {
+        color: #f9fafb;
+        background-color: #374151;
+        padding: 0.2em 0.4em;
+        border-radius: 6px;
+      }
+      .prose pre {
+        background-color: #1f2937;
+      }
+      .prose pre code {
+        background-color: transparent;
+        padding: 0;
+      }
+      .prose ul > li::before {
+        background-color: #6b7280;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-900 text-gray-100 font-sans">
+    <div id="app-container" class="flex h-screen">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="absolute z-40 md:relative flex flex-col w-64 bg-gray-800/80 backdrop-blur-lg border-r border-gray-700/50 -translate-x-full md:translate-x-0 h-full transition-transform duration-300 ease-in-out">
+          <div class="flex items-center justify-between p-4 border-b border-gray-700/50">
+            <h1 class="text-xl font-bold tracking-wider text-white">KEKX262® Vitrini</h1>
+            <button id="sidebar-close-btn" class="md:hidden p-1 rounded-full hover:bg-gray-700">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+          <nav class="flex-1 overflow-y-auto p-4 space-y-2">
+            <button data-feature="CHAT" class="sidebar-button w-full flex items-center p-3 rounded-lg text-left text-sm font-medium transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-white"><span class="mr-4 w-5 h-5"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"></path></svg></span>Sohbet</button>
+            <button data-feature="IMAGE_UNDERSTANDING" class="sidebar-button w-full flex items-center p-3 rounded-lg text-left text-sm font-medium transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-white"><span class="mr-4 w-5 h-5"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"></path></svg></span>Görsel Anlama</button>
+            <button data-feature="IMAGE_GENERATION" class="sidebar-button w-full flex items-center p-3 rounded-lg text-left text-sm font-medium transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-white"><span class="mr-4 w-5 h-5"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.898 20.542L16.5 21.75l-.398-1.208a3.375 3.375 0 00-2.456-2.456L12.75 18l1.208-.398a3.375 3.375 0 002.456-2.456L16.5 14.25l.398 1.208a3.375 3.375 0 002.456 2.456L20.25 18l-1.208.398a3.375 3.375 0 00-2.456 2.456z"></path></svg></span>Görsel Oluşturma</button>
+            <button data-feature="IMAGE_EDITING" class="sidebar-button w-full flex items-center p-3 rounded-lg text-left text-sm font-medium transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-white"><span class="mr-4 w-5 h-5"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"></path></svg></span>Görsel Düzenleme</button>
+            <button data-feature="IMAGE_MIXING" class="sidebar-button w-full flex items-center p-3 rounded-lg text-left text-sm font-medium transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-white"><span class="mr-4 w-5 h-5"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"></path></svg></span>Görsel Birleştirme</button>
+            <button data-feature="VIDEO_UNDERSTANDING" class="sidebar-button w-full flex items-center p-3 rounded-lg text-left text-sm font-medium transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-white"><span class="mr-4 w-5 h-5"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15.91 11.672a.375.375 0 010 .656l-5.603 3.113a.375.375 0 01-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112z"></path></svg></span>Video Anlama</button>
+            <button data-feature="VIDEO_GENERATION" class="sidebar-button w-full flex items-center p-3 rounded-lg text-left text-sm font-medium transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-white"><span class="mr-4 w-5 h-5"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15.91 11.672a.375.375 0 010 .656l-5.603 3.113a.375.375 0 01-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112z"></path></svg></span>Video Oluşturma</button>
+            <button data-feature="AUDIO_TRANSCRIPTION" class="sidebar-button w-full flex items-center p-3 rounded-lg text-left text-sm font-medium transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-white"><span class="mr-4 w-5 h-5"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m12 5.25v-1.5m-6 7.5v-1.5m0-12.75a3 3 0 013 3v1.5a3 3 0 01-6 0v-1.5a3 3 0 013-3z"></path></svg></span>Ses Deşifre</button>
+            <button data-feature="LIVE_CONVERSATION" class="sidebar-button w-full flex items-center p-3 rounded-lg text-left text-sm font-medium transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-white"><span class="mr-4 w-5 h-5"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h8.25v9.75H8.25V6.75z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5v3m18-3v3m-3.375-7.5h.75a2.25 2.25 0 012.25 2.25v9.75a2.25 2.25 0 01-2.25 2.25h-.75m-12.75 0h-.75a2.25 2.25 0 01-2.25-2.25V8.25c0-1.242 1.008-2.25 2.25-2.25h.75"></path></svg></span>Canlı Konuşma</button>
+            <button data-feature="COMPLEX_REASONING" class="sidebar-button w-full flex items-center p-3 rounded-lg text-left text-sm font-medium transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-white"><span class="mr-4 w-5 h-5"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.898 20.542L16.5 21.75l-.398-1.208a3.375 3.375 0 00-2.456-2.456L12.75 18l1.208-.398a3.375 3.375 0 002.456-2.456L16.5 14.25l.398 1.208a3.375 3.375 0 002.456 2.456L20.25 18l-1.208.398a3.375 3.375 0 00-2.456 2.456z"></path></svg></span>Karmaşık Akıl Yürütme</button>
+            <button data-feature="LOW_LATENCY" class="sidebar-button w-full flex items-center p-3 rounded-lg text-left text-sm font-medium transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-white"><span class="mr-4 w-5 h-5"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"></path></svg></span>Düşük Gecikme</button>
+            <button data-feature="GROUNDED_SEARCH" class="sidebar-button w-full flex items-center p-3 rounded-lg text-left text-sm font-medium transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-white"><span class="mr-4 w-5 h-5"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"></path></svg></span>Destekli Arama</button>
+            <button data-feature="GROUNDED_MAPS" class="sidebar-button w-full flex items-center p-3 rounded-lg text-left text-sm font-medium transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-white"><span class="mr-4 w-5 h-5"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.5-10.5h-7a.5.5 0 00-.5.5v12.5a.5.5 0 00.5.5h7a.5.5 0 00.5-.5V6.25a.5.5 0 00-.5-.5z"></path></svg></span>Haritalar</button>
+          </nav>
+          <div class="p-4 border-t border-gray-700/50 text-center text-xs text-gray-400">
+            <p>Google KEKX262® tarafından desteklenmektedir</p>
+          </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+          <div class="flex items-center p-4 bg-gray-800/50 backdrop-blur-sm border-b border-gray-700/50 md:hidden">
+            <button id="sidebar-open-btn" class="p-2 rounded-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path></svg>
+            </button>
+            <h1 class="text-xl font-bold ml-4">KEKX262® AI Vitrini</h1>
+          </div>
+          <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+            <!-- Welcome View -->
+            <div id="view-WELCOME" class="feature-view active">
+              <div class="flex flex-col items-center justify-center h-full text-center text-gray-400">
+                  <div class="p-8 bg-gray-800/50 rounded-2xl shadow-2xl max-w-2xl mx-auto border border-gray-700/50">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-20 h-20 mx-auto text-blue-400 mb-6"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.898 20.542L16.5 21.75l-.398-1.208a3.375 3.375 0 00-2.456-2.456L12.75 18l1.208-.398a3.375 3.375 0 002.456-2.456L16.5 14.25l.398 1.208a3.375 3.375 0 002.456 2.456L20.25 18l-1.208.398a3.375 3.375 0 00-2.456 2.456z"></path></svg>
+                    <h1 class="text-4xl font-extrabold text-white mb-4">KEKX262® AI Vitrinine Hoş Geldiniz</h1>
+                    <p class="text-lg text-gray-300 mb-2">KEKX262® modellerinin geniş yeteneklerini keşfedin.</p>
+                    <p class="text-gray-400">Başlamak için sol taraftaki menüden bir özellik seçin. Yapay zeka ile sohbet edebilir, görseller oluşturup düzenleyebilir, video içeriğini anlayabilir, gerçek zamanlı konuşmalar yapabilir ve çok daha fazlasını yapabilirsiniz.</p>
+                  </div>
+              </div>
+            </div>
+
+            <!-- All Feature Views will be injected here by JS -->
+            <div id="feature-views-container"></div>
+            
+          </div>
+        </main>
+    </div>
+    <div id="sidebar-overlay" class="fixed inset-0 z-30 bg-black/60 transition-opacity md:hidden opacity-0 pointer-events-none"></div>
+
+    <!-- ========= FEATURE TEMPLATES ========= -->
+    <div id="feature-templates" class="hidden">
+      <!-- CHAT -->
+      <template id="template-CHAT">
+        <div class="flex flex-col h-full">
+          <div id="chat-messages" class="flex-1 overflow-y-auto space-y-4 p-4 rounded-lg bg-gray-800/50 border border-gray-700/50"></div>
+          <div id="chat-error" class="p-4 text-red-400 bg-red-900/50 rounded-md mt-4 hidden"></div>
+          <div class="mt-4 flex items-center space-x-4">
+            <textarea id="chat-prompt" rows="1" class="flex-1 bg-gray-700 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none" placeholder="Bir mesaj yazın..."></textarea>
+            <button id="chat-send-btn" class="p-3 bg-blue-600 rounded-full text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/50 disabled:bg-gray-600">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"></path></svg>
+            </button>
+          </div>
+        </div>
+      </template>
+      
+      <!-- IMAGE_UNDERSTANDING -->
+      <template id="template-IMAGE_UNDERSTANDING">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold mb-6 text-white">Görsel Anlama</h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="flex flex-col">
+                    <div class="relative w-full h-80 bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-600 flex items-center justify-center text-gray-400 cursor-pointer hover:border-blue-500 hover:bg-gray-800 transition-all">
+                        <input type="file" id="iu-file-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*" />
+                        <div id="iu-image-preview" class="w-full h-full flex items-center justify-center p-2">
+                           <p>Bir görsel seçmek için tıklayın</p>
+                        </div>
+                    </div>
+                    <textarea id="iu-prompt" class="w-full bg-gray-700 rounded-lg p-3 mt-4 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Görsel hakkında ne sormak istersiniz?"></textarea>
+                    <button id="iu-analyze-btn" class="mt-4 w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-all disabled:bg-gray-600">Görseli Analiz Et</button>
+                </div>
+                <div class="bg-gray-800/50 p-4 rounded-lg border border-gray-700/50 overflow-y-auto h-[28rem]">
+                  <div id="iu-result" class="prose prose-invert max-w-none"><p>Sonuç burada görünecektir.</p></div>
+                  <div id="iu-error" class="p-4 text-red-400 bg-red-900/50 rounded-md mt-4 hidden"></div>
+                </div>
+            </div>
+        </div>
+      </template>
+
+      <!-- IMAGE_GENERATION -->
+      <template id="template-IMAGE_GENERATION">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl font-bold mb-6 text-white">Görsel Oluşturma</h2>
+            <div class="flex flex-col items-center">
+                <textarea id="ig-prompt" class="w-full max-w-2xl bg-gray-700 rounded-lg p-3 mb-4 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Oluşturmak istediğiniz görseli tanımlayın..."></textarea>
+                <div class="flex space-x-2 mb-4">
+                    <button class="aspect-ratio-btn bg-blue-600 px-4 py-2 text-sm rounded-md" data-ratio="1:1">1:1</button>
+                    <button class="aspect-ratio-btn bg-gray-600 px-4 py-2 text-sm rounded-md" data-ratio="16:9">16:9</button>
+                    <button class="aspect-ratio-btn bg-gray-600 px-4 py-2 text-sm rounded-md" data-ratio="9:16">9:16</button>
+                    <button class="aspect-ratio-btn bg-gray-600 px-4 py-2 text-sm rounded-md" data-ratio="4:3">4:3</button>
+                    <button class="aspect-ratio-btn bg-gray-600 px-4 py-2 text-sm rounded-md" data-ratio="3:4">3:4</button>
+                </div>
+                <button id="ig-generate-btn" class="w-full max-w-2xl bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-all disabled:bg-gray-600">Görsel Oluştur</button>
+                <div id="ig-error" class="p-4 text-red-400 bg-red-900/50 rounded-md mt-4 hidden w-full max-w-2xl"></div>
+                <div id="ig-image-container" class="mt-6 w-full max-w-2xl h-96 bg-gray-800/50 rounded-lg border border-gray-700/50 flex items-center justify-center text-gray-400">
+                    <p>Oluşturulan görseliniz burada görünecektir.</p>
+                </div>
+            </div>
+        </div>
+      </template>
+
+      <!-- IMAGE_EDITING -->
+      <template id="template-IMAGE_EDITING">
+         <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold mb-6 text-white">Görsel Düzenleme</h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="flex flex-col">
+                    <div class="relative w-full h-80 bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-600 flex items-center justify-center text-gray-400 cursor-pointer hover:border-blue-500 hover:bg-gray-800 transition-all">
+                        <input type="file" id="ie-file-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*" />
+                        <div id="ie-image-preview" class="w-full h-full flex items-center justify-center p-2">
+                           <p>Düzenlenecek görseli seçin</p>
+                        </div>
+                    </div>
+                    <textarea id="ie-prompt" class="w-full bg-gray-700 rounded-lg p-3 mt-4 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Görseli nasıl değiştirmek istersiniz?"></textarea>
+                    <button id="ie-edit-btn" class="mt-4 w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-all disabled:bg-gray-600">Görseli Düzenle</button>
+                </div>
+                <div class="bg-gray-800/50 p-2 rounded-lg border border-gray-700/50 flex items-center justify-center h-[28rem]">
+                  <div id="ie-result-container" class="w-full h-full flex items-center justify-center text-gray-400">
+                      <p>Sonuç burada görünecektir.</p>
+                  </div>
+                  <div id="ie-error" class="p-4 text-red-400 bg-red-900/50 rounded-md mt-4 hidden"></div>
+                </div>
+            </div>
+        </div>
+      </template>
+      
+      <!-- IMAGE_MIXING (NEW) -->
+      <template id="template-IMAGE_MIXING">
+         <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold mb-6 text-white">Görsel Birleştirme & Düzenleme</h2>
+            <p class="mb-6 text-gray-300">İki fotoğraf yükleyin ve bunları nasıl birleştirmek veya düzenlemek istediğinizi açıklayın.</p>
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <!-- Image 1 -->
+                <div class="relative w-full h-64 bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-600 flex items-center justify-center text-gray-400 cursor-pointer hover:border-blue-500 hover:bg-gray-800 transition-all">
+                    <input type="file" id="im-file-input-1" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*" />
+                    <div id="im-image-preview-1" class="w-full h-full flex items-center justify-center p-2 overflow-hidden">
+                        <p>Görsel 1</p>
+                    </div>
+                </div>
+                <!-- Image 2 -->
+                <div class="relative w-full h-64 bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-600 flex items-center justify-center text-gray-400 cursor-pointer hover:border-blue-500 hover:bg-gray-800 transition-all">
+                    <input type="file" id="im-file-input-2" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*" />
+                    <div id="im-image-preview-2" class="w-full h-full flex items-center justify-center p-2 overflow-hidden">
+                        <p>Görsel 2</p>
+                    </div>
+                </div>
+            </div>
+            
+            <textarea id="im-prompt" class="w-full bg-gray-700 rounded-lg p-3 mb-4 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Bu iki görseli birleştir..."></textarea>
+            <button id="im-generate-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-all disabled:bg-gray-600">Oluştur</button>
+            
+            <div id="im-error" class="p-4 text-red-400 bg-red-900/50 rounded-md mt-4 hidden"></div>
+
+            <div class="mt-6 bg-gray-800/50 p-2 rounded-lg border border-gray-700/50 flex items-center justify-center h-[28rem]">
+                <div id="im-result-container" class="w-full h-full flex items-center justify-center text-gray-400">
+                    <p>Birleştirilen görsel burada görünecektir.</p>
+                </div>
+            </div>
+        </div>
+      </template>
+
+      <!-- VIDEO_UNDERSTANDING -->
+      <template id="template-VIDEO_UNDERSTANDING">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold mb-6 text-white">Video Anlama</h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="flex flex-col">
+                    <div class="relative w-full h-80 bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-600 flex items-center justify-center text-gray-400 cursor-pointer hover:border-blue-500 hover:bg-gray-800 transition-all">
+                        <input type="file" id="vu-file-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="video/*" />
+                        <div id="vu-video-preview" class="w-full h-full flex items-center justify-center p-2">
+                           <p>Bir video seçmek için tıklayın</p>
+                        </div>
+                    </div>
+                    <textarea id="vu-prompt" class="w-full bg-gray-700 rounded-lg p-3 mt-4 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Video hakkında ne sormak istersiniz?"></textarea>
+                    <button id="vu-analyze-btn" class="mt-4 w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-all disabled:bg-gray-600">Videoyu Analiz Et</button>
+                </div>
+                <div class="bg-gray-800/50 p-4 rounded-lg border border-gray-700/50 overflow-y-auto h-[28rem]">
+                  <div id="vu-result" class="prose prose-invert max-w-none"><p>Sonuç burada görünecektir.</p></div>
+                  <div id="vu-error" class="p-4 text-red-400 bg-red-900/50 rounded-md mt-4 hidden"></div>
+                </div>
+            </div>
+        </div>
+      </template>
+
+      <!-- VIDEO_GENERATION -->
+      <template id="template-VIDEO_GENERATION">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl font-bold mb-6 text-white">Video Oluşturma</h2>
+            <div class="flex flex-col items-center">
+                <textarea id="vg-prompt" class="w-full max-w-2xl bg-gray-700 rounded-lg p-3 mb-4 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Oluşturmak istediğiniz videoyu tanımlayın..."></textarea>
+                <button id="vg-generate-btn" class="w-full max-w-2xl bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-all disabled:bg-gray-600">Video Oluştur</button>
+                <div id="vg-error" class="p-4 text-red-400 bg-red-900/50 rounded-md mt-4 hidden w-full max-w-2xl"></div>
+                <div id="vg-video-container" class="mt-6 w-full max-w-2xl h-96 bg-gray-800/50 rounded-lg border border-gray-700/50 flex items-center justify-center text-gray-400">
+                    <p>Oluşturulan videonuz burada görünecektir.</p>
+                </div>
+                <p id="vg-loading-message" class="mt-4 text-gray-300 hidden">Videonuz oluşturuluyor. Bu işlem birkaç dakika sürebilir, lütfen sabırlı olun...</p>
+            </div>
+        </div>
+      </template>
+
+      <!-- AUDIO_TRANSCRIPTION -->
+      <template id="template-AUDIO_TRANSCRIPTION">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold mb-6 text-white">Ses Deşifre</h2>
+            <div class="flex flex-col items-center">
+                 <div class="relative w-full max-w-xl bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-600 flex flex-col items-center justify-center text-gray-400 cursor-pointer hover:border-blue-500 hover:bg-gray-800 transition-all p-8">
+                    <input type="file" id="at-file-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="audio/*" />
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 mb-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
+                    <p id="at-file-name" class="font-semibold">Bir ses dosyası seçmek için tıklayın</p>
+                    <p class="text-xs text-gray-500">WAV, MP3, FLAC, vb.</p>
+                </div>
+                <button id="at-transcribe-btn" class="mt-6 w-full max-w-xl bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-all disabled:bg-gray-600">Deşifre Et</button>
+                <div class="mt-6 w-full max-w-xl bg-gray-800/50 p-4 rounded-lg border border-gray-700/50 overflow-y-auto min-h-[12rem]">
+                  <div id="at-result" class="prose prose-invert max-w-none"><p>Deşifre metni burada görünecektir.</p></div>
+                  <div id="at-error" class="p-4 text-red-400 bg-red-900/50 rounded-md mt-4 hidden"></div>
+                </div>
+            </div>
+        </div>
+      </template>
+
+      <!-- LIVE_CONVERSATION -->
+      <template id="template-LIVE_CONVERSATION">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl font-bold mb-6 text-white">Canlı Konuşma</h2>
+            <p class="mb-6 text-gray-300">Konuşmaya başlamak için "Başlat" düğmesine tıklayın. Model sizi dinleyecek ve sesli olarak yanıt verecektir.</p>
+            <div class="flex items-center justify-center space-x-4 mb-6">
+                <button id="lc-start-btn" class="px-8 py-4 bg-green-600 text-white font-bold rounded-full hover:bg-green-700 transition-all disabled:bg-gray-600 flex items-center space-x-2"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg><span>Başlat</span></button>
+                <button id="lc-stop-btn" class="px-8 py-4 bg-red-600 text-white font-bold rounded-full hover:bg-red-700 transition-all disabled:bg-gray-600 flex items-center space-x-2" disabled><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg><span>Durdur</span></button>
+            </div>
+            <div id="lc-status" class="mb-6 flex items-center justify-center space-x-2 text-gray-400"><span class="w-3 h-3 rounded-full bg-gray-500"></span><p>Hazır</p></div>
+            <div id="lc-error" class="p-4 text-red-400 bg-red-900/50 rounded-md mt-4 hidden w-full max-w-2xl mx-auto"></div>
+            <div class="mt-6 w-full max-w-3xl mx-auto bg-gray-800/50 p-4 rounded-lg border border-gray-700/50 overflow-y-auto min-h-[12rem] text-left">
+              <h3 class="font-bold mb-2 text-lg">Konuşma Metni</h3>
+              <div id="lc-transcription" class="space-y-2"></div>
+            </div>
+        </div>
+      </template>
+
+      <!-- COMPLEX_REASONING -->
+      <template id="template-COMPLEX_REASONING">
+        <div class="flex flex-col h-full max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold mb-4 text-white">Karmaşık Akıl Yürütme</h2>
+            <p class="mb-6 text-gray-300">Yapay zekaya karmaşık, çok adımlı bir problem veya soru sorun. Örneğin, "Bana kuantum hesaplamanın temel ilkelerini açıkla ve bunu geleneksel hesaplama ile karşılaştır."</p>
+            <div id="cr-messages" class="flex-1 overflow-y-auto space-y-4 p-4 rounded-lg bg-gray-800/50 border border-gray-700/50"></div>
+            <div id="cr-error" class="p-4 text-red-400 bg-red-900/50 rounded-md mt-4 hidden"></div>
+            <div class="mt-4 flex items-center space-x-4">
+                <textarea id="cr-prompt" rows="2" class="flex-1 bg-gray-700 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none" placeholder="Karmaşık sorunuzu buraya girin..."></textarea>
+                <button id="cr-send-btn" class="p-3 bg-blue-600 rounded-full text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/50 disabled:bg-gray-600">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"></path></svg>
+                </button>
+            </div>
+        </div>
+      </template>
+      
+      <!-- LOW_LATENCY -->
+      <template id="template-LOW_LATENCY">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold mb-4 text-white">Düşük Gecikmeli Yanıt (Streaming)</h2>
+            <p class="mb-6 text-gray-300">Bir istem girin ve modelin yanıtını gerçek zamanlı olarak, kelime kelime oluşturmasını izleyin. Bu, akıcı ve etkileşimli bir deneyim sağlar.</p>
+            <div class="flex items-center space-x-4 mb-4">
+                <input type="text" id="ll-prompt" class="flex-1 bg-gray-700 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Bir istem girin...">
+                <button id="ll-send-btn" class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:bg-gray-600">Gönder</button>
+            </div>
+            <div id="ll-error" class="p-4 text-red-400 bg-red-900/50 rounded-md my-4 hidden"></div>
+            <div class="bg-gray-800/50 p-4 rounded-lg border border-gray-700/50 overflow-y-auto min-h-[16rem]">
+                <div id="ll-result" class="prose prose-invert max-w-none"></div>
+            </div>
+        </div>
+      </template>
+
+      <!-- GROUNDED_SEARCH -->
+      <template id="template-GROUNDED_SEARCH">
+         <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold mb-4 text-white">Google Arama Destekli Yanıtlar</h2>
+            <p class="mb-6 text-gray-300">Güncel olaylar veya spesifik bilgiler hakkında bir soru sorun. Model, yanıtını doğrulamak ve zenginleştirmek için Google Arama'yı kullanacaktır.</p>
+            <div class="flex items-center space-x-4 mb-4">
+                <input type="text" id="gs-prompt" class="flex-1 bg-gray-700 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Örn: 2024 Paris Olimpiyatları'nda en çok bronz madalyayı kim kazandı?">
+                <button id="gs-send-btn" class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:bg-gray-600">Ara</button>
+            </div>
+            <div id="gs-error" class="p-4 text-red-400 bg-red-900/50 rounded-md my-4 hidden"></div>
+            <div id="gs-loading" class="hidden text-center p-4"></div>
+            <div id="gs-result-container" class="hidden">
+                <div class="bg-gray-800/50 p-4 rounded-lg border border-gray-700/50">
+                    <div id="gs-result" class="prose prose-invert max-w-none"></div>
+                </div>
+                <h3 class="text-xl font-bold mt-6 mb-2">Kaynaklar</h3>
+                <div id="gs-sources" class="space-y-2"></div>
+            </div>
+        </div>
+      </template>
+
+      <!-- GROUNDED_MAPS -->
+      <template id="template-GROUNDED_MAPS">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold mb-4 text-white">Google Haritalar Destekli Yanıtlar</h2>
+            <p class="mb-6 text-gray-300">Yakındaki yerler veya coğrafi bilgiler hakkında sorular sorun. Konum izni vermeniz istenebilir.</p>
+            <div class="flex items-center space-x-4 mb-4">
+                <input type="text" id="gm-prompt" class="flex-1 bg-gray-700 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Örn: Yakındaki iyi İtalyan restoranları hangileri?">
+                <button id="gm-send-btn" class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:bg-gray-600">Ara</button>
+            </div>
+            <div id="gm-error" class="p-4 text-red-400 bg-red-900/50 rounded-md my-4 hidden"></div>
+            <div id="gm-loading" class="hidden text-center p-4"></div>
+            <div id="gm-result-container" class="hidden">
+                <div class="bg-gray-800/50 p-4 rounded-lg border border-gray-700/50">
+                    <div id="gm-result" class="prose prose-invert max-w-none"></div>
+                </div>
+                <h3 class="text-xl font-bold mt-6 mb-2">Kaynaklar</h3>
+                <div id="gm-sources" class="space-y-2"></div>
+            </div>
+        </div>
+      </template>
+    </div>
+
+    <script type="module" src="index.js"></script>
+  </body>
+</html>
